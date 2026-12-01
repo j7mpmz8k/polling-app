@@ -123,6 +123,11 @@ body {
   font-size: 1rem;
 }
 
+.form-group input[type="checkbox"] {
+  width: auto;
+  margin-right: 0.5rem;
+}
+
 /* Home */
 .home-logo {
   display: block;
