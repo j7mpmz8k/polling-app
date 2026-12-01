@@ -38,10 +38,7 @@ class Poll {
     this.totalVotes = total;
   }
 
-  async vote(
-    optionId: number,
-    userId: number | null
-  ): Promise<{ ok: true } | PollError> {
+  async vote(optionId: number, userId: number | null): Promise<{ ok: true } | PollError> {
     if (!this.allowAnonymous && userId === null) {
       return new PollError("LOGIN_REQUIRED", "You must be logged in to vote on this poll.");
     }

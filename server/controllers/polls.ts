@@ -31,7 +31,7 @@ function getUserId(req: AuthRequest): number | null {
   return null;
 }
 
-// GET /api/polls
+// GET /api/polls -> 200 { polls: Poll[] }
 router.get("/", async (req: AuthRequest, res) => {
   try {
     const polls = await getAllPolls(getUserId(req));
@@ -42,7 +42,7 @@ router.get("/", async (req: AuthRequest, res) => {
   }
 });
 
-// GET /api/polls/:id
+// GET /api/polls/:id -> 200 { poll: Poll } | 400/404 { error: string }
 router.get("/:id", async (req: AuthRequest, res) => {
   const pollId = Number(req.params.id);
   if (!pollId) {
@@ -64,7 +64,7 @@ router.get("/:id", async (req: AuthRequest, res) => {
   }
 });
 
-// POST /api/polls
+// POST /api/polls -> 201 { id: number } | 400 { error: string }
 router.post("/", requireAuth, async (req: AuthRequest, res) => {
   const { title, description, allow_anonymous, options } = req.body;
 
@@ -89,7 +89,7 @@ router.post("/", requireAuth, async (req: AuthRequest, res) => {
   }
 });
 
-// POST /api/polls/:id/vote
+// POST /api/polls/:id/vote -> 200 { poll: Poll } | 400/401/404/409 { error: string }
 router.post("/:id/vote", async (req: AuthRequest, res) => {
   const pollId = Number(req.params.id);
   if (!pollId) {
@@ -124,7 +124,7 @@ router.post("/:id/vote", async (req: AuthRequest, res) => {
   }
 });
 
-// DELETE /api/polls/:id
+// DELETE /api/polls/:id -> 200 { message: string } | 400/403/404 { error: string }
 router.delete("/:id", requireAuth, async (req: AuthRequest, res) => {
   const pollId = Number(req.params.id);
   if (!pollId) {
