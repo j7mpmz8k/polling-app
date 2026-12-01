@@ -1,6 +1,7 @@
 import { useState, useEffect, ReactElement } from "react";
 import { useAuth } from "../hooks/useAuth";
 import { Link } from "react-router";
+import PollCard from "../components/PollCard";
 
 interface Poll {
   id: number;
@@ -51,16 +52,7 @@ function Home() {
 
   const pollItems: ReactElement[] = [];
   for (const poll of polls) {
-    pollItems.push(
-      <div key={poll.id} className="poll-card">
-        <h3>
-          <Link to={`/polls/${poll.id}`}>{poll.title}</Link>
-        </h3>
-        <p>
-          Created by {poll.creatorUsername} · {poll.totalVotes} votes
-        </p>
-      </div>
-    );
+    pollItems.push(<PollCard key={poll.id} poll={poll} />);
   }
 
   let pollList = <p>No polls yet.</p>;
