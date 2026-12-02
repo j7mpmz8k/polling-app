@@ -14,7 +14,7 @@ function MyPolls() {
   }
 
   if (loading) {
-    return <p>Loading...</p>;
+    return <p className="loading-state">Loading...</p>;
   }
 
   const pollItems: ReactElement[] = [];
@@ -31,9 +31,9 @@ function MyPolls() {
     }
   }
 
-  let pollList = <p>You haven't created any polls yet.</p>;
+  let pollList = <p className="empty-state">You haven't created any polls yet.</p>;
   if (pollItems.length > 0) {
-    pollList = <div>{pollItems}</div>;
+    pollList = <div className="poll-grid">{pollItems}</div>;
   }
 
   return (

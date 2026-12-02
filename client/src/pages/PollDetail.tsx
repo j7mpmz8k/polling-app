@@ -39,7 +39,7 @@ function PollDetail() {
   }, [pollId]);
 
   if (loading) {
-    return <p>Loading...</p>;
+    return <p className="loading-state">Loading...</p>;
   }
 
   if (!poll) {

@@ -91,13 +91,13 @@ function CreatePoll() {
           />
         </div>
         <div className="form-group">
-          <label>
+          <label className="toggle-label">
             <input
               type="checkbox"
               checked={allowAnonymous}
               onChange={(e) => setAllowAnonymous(e.target.checked)}
             />
-            Allow anonymous voting
+            <span>Allow anonymous voting</span>
           </label>
         </div>
         <OptionInputs options={options} onChange={setOptions} />

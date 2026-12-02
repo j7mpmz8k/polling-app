@@ -19,7 +19,7 @@ function PollResults(props: PollResultsProps) {
     let choiceTag = null;
     let rowClass = "result-row";
     if (option.id === props.votedOptionId) {
-      choiceTag = <span className="your-vote"> (Your vote)</span>;
+      choiceTag = <span className="your-vote">Your vote</span>;
       rowClass = "result-row result-row-chosen";
     }
 

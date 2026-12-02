@@ -13,11 +13,15 @@ function Home() {
   let createPollLink = null;
   if (user) {
     greeting = `Welcome, ${user.username}!`;
-    createPollLink = <Link to="/polls/new">Create Poll</Link>;
+    createPollLink = (
+      <Link to="/polls/new" className="btn btn-primary">
+        Create Poll
+      </Link>
+    );
   }
 
   if (loading) {
-    return <p>Loading...</p>;
+    return <p className="loading-state">Loading...</p>;
   }
 
   const pollItems: ReactElement[] = [];
@@ -25,15 +29,17 @@ function Home() {
     pollItems.push(<PollCard key={poll.id} poll={poll} />);
   }
 
-  let pollList = <p>No polls yet.</p>;
+  let pollList = <p className="empty-state">No polls yet. Be the first to create one!</p>;
   if (pollItems.length > 0) {
-    pollList = <div>{pollItems}</div>;
+    pollList = <div className="poll-grid">{pollItems}</div>;
   }
 
   return (
     <div>
-      <h2>{greeting}</h2>
-      {createPollLink}
+      <div className="page-header">
+        <h2>{greeting}</h2>
+        {createPollLink}
+      </div>
       <ErrorBanner message={error} />
       {pollList}
     </div>

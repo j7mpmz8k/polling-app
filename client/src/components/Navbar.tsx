@@ -12,29 +12,46 @@ function Navbar() {
     navigate("/login");
   }
 
+  let userNavLinks = null;
+  let authSection = (
+    <>
+      <Link to="/login">Login</Link>
+      <Link to="/register" className="btn btn-logout">
+        Register
+      </Link>
+    </>
+  );
+
+  if (user) {
+    userNavLinks = (
+      <>
+        <Link to="/polls/new">Create Poll</Link>
+        <Link to="/my-polls">My Polls</Link>
+      </>
+    );
+    authSection = (
+      <>
+        <span className="navbar-user">Hi, {user.username}</span>
+        <button onClick={handleLogout} className="btn btn-logout">
+          Logout
+        </button>
+      </>
+    );
+  }
+
   return (
     <nav className="navbar">
       <div className="navbar-brand">
-        <Link to="/"><img src={logo} alt="My App" className="navbar-logo" /></Link>
+        <Link to="/">
+          <img src={logo} alt="Polling App" className="navbar-logo" />
+          <span>Polling App</span>
+        </Link>
       </div>
-      <div className="navbar-links">
+      <div className="navbar-nav">
         <Link to="/">Browse Polls</Link>
-        {user ? (
-          <>
-            <Link to="/polls/new">Create Poll</Link>
-            <Link to="/my-polls">My Polls</Link>
-            <span className="navbar-user">Hi, {user.username}</span>
-            <button onClick={handleLogout} className="btn btn-logout">
-              Logout
-            </button>
-          </>
-        ) : (
-          <>
-            <Link to="/login">Login</Link>
-            <Link to="/register">Register</Link>
-          </>
-        )}
+        {userNavLinks}
       </div>
+      <div className="navbar-auth">{authSection}</div>
     </nav>
   );
 }
