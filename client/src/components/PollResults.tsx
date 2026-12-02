@@ -1,10 +1,10 @@
 import { ReactElement } from "react";
-import { PollOption } from "../pages/PollDetail";
+import { PollOption } from "../hooks/usePolls";
 
 interface PollResultsProps {
   options: PollOption[];
   totalVotes: number;
-  chosenOptionId: number;
+  votedOptionId: number;
 }
 
 function PollResults(props: PollResultsProps) {
@@ -18,7 +18,7 @@ function PollResults(props: PollResultsProps) {
 
     let choiceTag = null;
     let rowClass = "result-row";
-    if (option.id === props.chosenOptionId) {
+    if (option.id === props.votedOptionId) {
       choiceTag = <span className="your-vote"> (Your vote)</span>;
       rowClass = "result-row result-row-chosen";
     }

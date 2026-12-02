@@ -1,5 +1,23 @@
 import { useState, useEffect } from "react";
-import { Poll } from "../pages/PollDetail";
+
+export interface PollOption {
+  id: number;
+  text: string;
+  voteCount: number;
+}
+
+export interface Poll {
+  id: number;
+  title: string;
+  description: string | null;
+  allowAnonymous: boolean;
+  createdAt: string;
+  userId: number;
+  creatorUsername: string;
+  userVoteOptionId: number | null;
+  totalVotes: number;
+  options: PollOption[];
+}
 
 export function usePolls() {
   const [polls, setPolls] = useState<Poll[]>([]);
@@ -25,5 +43,17 @@ export function usePolls() {
     fetchPolls();
   }, []);
 
-  return { polls, setPolls, loading, error };
+  function removePoll(pollId: number) {
+    setPolls((currentPolls) => {
+      const remaining: Poll[] = [];
+      for (const poll of currentPolls) {
+        if (poll.id !== pollId) {
+          remaining.push(poll);
+        }
+      }
+      return remaining;
+    });
+  }
+
+  return { polls, loading, error, removePoll };
 }

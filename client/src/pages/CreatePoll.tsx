@@ -1,6 +1,8 @@
-import { useState, SubmitEvent, ReactElement } from "react";
+import { useState, SubmitEvent } from "react";
 import { useNavigate } from "react-router";
 import { useRequireUser } from "../hooks/useRequireUser";
+import ErrorBanner from "../components/ErrorBanner";
+import OptionInputs from "../components/OptionInputs";
 
 function CreatePoll() {
   const user = useRequireUser();
@@ -10,16 +12,11 @@ function CreatePoll() {
   const [description, setDescription] = useState("");
   const [allowAnonymous, setAllowAnonymous] = useState(false);
   const [options, setOptions] = useState(["", ""]);
+  const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
 
   if (!user) {
     return null;
-  }
-
-  function handleOptionChange(index: number, value: string) {
-    const updated = [...options];
-    updated[index] = value;
-    setOptions(updated);
   }
 
   async function handleSubmit(e: SubmitEvent) {
@@ -44,13 +41,14 @@ function CreatePoll() {
       return;
     }
 
+    setSubmitting(true);
     try {
       const res = await fetch("/api/polls", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           title,
-          description,
+          description: description.trim(),
           allow_anonymous: allowAnonymous,
           options: validOptions,
         }),
@@ -59,39 +57,21 @@ function CreatePoll() {
       const data = await res.json();
       if (!res.ok) {
         setError(data.error);
+        setSubmitting(false);
         return;
       }
 
       navigate(`/polls/${data.id}`);
     } catch {
       setError("Failed to create poll.");
+      setSubmitting(false);
     }
-  }
-
-  let errorBanner = null;
-  if (error) {
-    errorBanner = <p className="error-message">{error}</p>;
-  }
-
-  const optionInputs: ReactElement[] = [];
-  for (const [index, option] of options.entries()) {
-    optionInputs.push(
-      <div key={index} className="form-group">
-        <label htmlFor={`option-${index}`}>Option {index + 1}</label>
-        <input
-          id={`option-${index}`}
-          type="text"
-          value={option}
-          onChange={(e) => handleOptionChange(index, e.target.value)}
-        />
-      </div>
-    );
   }
 
   return (
     <div className="form-page">
       <h2>Create Poll</h2>
-      {errorBanner}
+      <ErrorBanner message={error} />
       <form onSubmit={handleSubmit}>
         <div className="form-group">
           <label htmlFor="title">Question</label>
@@ -120,17 +100,8 @@ function CreatePoll() {
             Allow anonymous voting
           </label>
         </div>
-        {optionInputs}
-        <div className="form-group">
-          <button
-            type="button"
-            onClick={() => setOptions([...options, ""])}
-            className="btn"
-          >
-            + Add Option
-          </button>
-        </div>
-        <button type="submit" className="btn btn-primary">
+        <OptionInputs options={options} onChange={setOptions} />
+        <button type="submit" disabled={submitting} className="btn btn-primary">
           Create Poll
         </button>
       </form>

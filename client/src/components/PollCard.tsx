@@ -1,13 +1,9 @@
 import { ReactNode } from "react";
 import { Link } from "react-router";
+import { Poll } from "../hooks/usePolls";
 
 interface PollCardProps {
-  poll: {
-    id: number;
-    title: string;
-    creatorUsername: string;
-    totalVotes: number;
-  };
+  poll: Poll;
   children?: ReactNode;
 }
 

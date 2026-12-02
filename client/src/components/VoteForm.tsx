@@ -1,10 +1,11 @@
 import { useState, SubmitEvent, ReactElement } from "react";
-import { Poll, PollOption } from "../pages/PollDetail";
+import { Poll, PollOption } from "../hooks/usePolls";
+import ErrorBanner from "./ErrorBanner";
 
 interface VoteFormProps {
   pollId: number;
   options: PollOption[];
-  onVoted: (updatedPoll: Poll, optionId: number) => void;
+  onVoted: (updatedPoll: Poll) => void;
 }
 
 function VoteForm(props: VoteFormProps) {
@@ -32,7 +33,8 @@ function VoteForm(props: VoteFormProps) {
       if (!res.ok) {
         setError(data.error);
       } else {
-        props.onVoted(data.poll, selectedOptionId);
+        // Fill in userVoteOptionId so anonymous voters also see their choice in results
+        props.onVoted({ ...data.poll, userVoteOptionId: selectedOptionId });
       }
     } catch {
       setError("Failed to submit vote.");
@@ -55,14 +57,9 @@ function VoteForm(props: VoteFormProps) {
     );
   }
 
-  let errorBanner = null;
-  if (error) {
-    errorBanner = <p className="error-message">{error}</p>;
-  }
-
   return (
     <form onSubmit={handleSubmit} className="vote-form">
-      {errorBanner}
+      <ErrorBanner message={error} />
       {radioOptions}
       <button type="submit" disabled={submitting} className="btn btn-primary">
         Vote

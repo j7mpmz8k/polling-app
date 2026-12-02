@@ -1,43 +1,28 @@
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router";
 import { useAuth } from "../hooks/useAuth";
+import { Poll } from "../hooks/usePolls";
 import PollResults from "../components/PollResults";
 import LoginPrompt from "../components/LoginPrompt";
 import VoteForm from "../components/VoteForm";
-
-export interface PollOption {
-  id: number;
-  text: string;
-  voteCount: number;
-}
-
-export interface Poll {
-  id: number;
-  title: string;
-  description: string | null;
-  allowAnonymous: boolean;
-  createdAt: string;
-  userId: number;
-  creatorUsername: string;
-  userVoteOptionId: number | null;
-  totalVotes: number;
-  options: PollOption[];
-}
+import DeletePollButton from "../components/DeletePollButton";
 
 function PollDetail() {
-  const id = useParams().id;
+  const pollId = useParams().id;
   const navigate = useNavigate();
   const user = useAuth().user;
 
   const [poll, setPoll] = useState<Poll | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [votedOptionId, setVotedOptionId] = useState<number | null>(null);
 
   useEffect(() => {
     async function fetchPoll() {
+      setPoll(null);
+      setLoading(true);
+      setError("");
       try {
-        const res = await fetch(`/api/polls/${id}`);
+        const res = await fetch(`/api/polls/${pollId}`);
         const data = await res.json();
         if (!res.ok) {
           setError(data.error);
@@ -51,26 +36,7 @@ function PollDetail() {
     }
 
     fetchPoll();
-  }, [id]);
-
-  async function handleDelete() {
-    try {
-      const res = await fetch(`/api/polls/${id}`, { method: "DELETE" });
-      const data = await res.json();
-      if (!res.ok) {
-        setError(data.error);
-        return;
-      }
-      navigate("/");
-    } catch {
-      setError("Failed to delete poll.");
-    }
-  }
-
-  function handleVoted(updatedPoll: Poll, optionId: number) {
-    setPoll(updatedPoll);
-    setVotedOptionId(optionId);
-  }
+  }, [pollId]);
 
   if (loading) {
     return <p>Loading...</p>;
@@ -78,11 +44,6 @@ function PollDetail() {
 
   if (!poll) {
     return <p className="error-message">{error || "Poll not found."}</p>;
-  }
-
-  let errorBanner = null;
-  if (error) {
-    errorBanner = <p className="error-message">{error}</p>;
   }
 
   let descriptionBlock = null;
@@ -93,20 +54,17 @@ function PollDetail() {
   let deleteButton = null;
   if (user && user.id === poll.userId) {
     deleteButton = (
-      <button onClick={handleDelete} className="btn btn-danger">
-        Delete Poll
-      </button>
+      <DeletePollButton pollId={poll.id} onDeleted={() => navigate("/")} />
     );
   }
 
-  const chosenOptionId = poll.userVoteOptionId || votedOptionId;
   let pollBody;
-  if (chosenOptionId !== null) {
+  if (poll.userVoteOptionId !== null) {
     pollBody = (
       <PollResults
         options={poll.options}
         totalVotes={poll.totalVotes}
-        chosenOptionId={chosenOptionId}
+        votedOptionId={poll.userVoteOptionId}
       />
     );
   } else if (!user && !poll.allowAnonymous) {
@@ -116,7 +74,7 @@ function PollDetail() {
       <VoteForm
         pollId={poll.id}
         options={poll.options}
-        onVoted={handleVoted}
+        onVoted={setPoll}
       />
     );
   }
@@ -130,7 +88,6 @@ function PollDetail() {
       <p className="poll-meta">
         Created by {poll.creatorUsername} on {createdDate}
       </p>
-      {errorBanner}
       {pollBody}
       {deleteButton}
     </div>

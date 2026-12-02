@@ -1,7 +1,7 @@
 import { ReactElement } from "react";
 import { Link } from "react-router";
 import { useAuth } from "../hooks/useAuth";
-import { PollOption } from "../pages/PollDetail";
+import { PollOption } from "../hooks/usePolls";
 
 interface LoginPromptProps {
   pollId: number;

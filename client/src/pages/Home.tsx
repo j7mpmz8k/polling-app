@@ -3,10 +3,11 @@ import { useAuth } from "../hooks/useAuth";
 import { usePolls } from "../hooks/usePolls";
 import { Link } from "react-router";
 import PollCard from "../components/PollCard";
+import ErrorBanner from "../components/ErrorBanner";
 
 function Home() {
   const user = useAuth().user;
-  const pollData = usePolls();
+  const { polls, loading, error } = usePolls();
 
   let greeting = "Welcome, Stranger!";
   let createPollLink = null;
@@ -15,17 +16,12 @@ function Home() {
     createPollLink = <Link to="/polls/new">Create Poll</Link>;
   }
 
-  if (pollData.loading) {
+  if (loading) {
     return <p>Loading...</p>;
   }
 
-  let errorBanner = null;
-  if (pollData.error) {
-    errorBanner = <p className="error-message">{pollData.error}</p>;
-  }
-
   const pollItems: ReactElement[] = [];
-  for (const poll of pollData.polls) {
+  for (const poll of polls) {
     pollItems.push(<PollCard key={poll.id} poll={poll} />);
   }
 
@@ -38,7 +34,7 @@ function Home() {
     <div>
       <h2>{greeting}</h2>
       {createPollLink}
-      {errorBanner}
+      <ErrorBanner message={error} />
       {pollList}
     </div>
   );
