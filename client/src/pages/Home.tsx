@@ -21,7 +21,7 @@ function Home() {
   }
 
   if (loading) {
-    return <p className="loading-state">Loading...</p>;
+    return null;
   }
 
   const pollItems: ReactElement[] = [];

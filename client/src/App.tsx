@@ -12,7 +12,7 @@ function App() {
   const { loading } = useAuth();
 
   if (loading) {
-    return <p className="loading-state">Loading...</p>;
+    return null;
   }
 
   return (
